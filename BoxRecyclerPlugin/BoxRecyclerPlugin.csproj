@@ -1,0 +1,100 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <AssemblyName>BoxRecyclerPlugin</AssemblyName>
+    <Description>Supermarket Together cheat menu (BepInEx)</Description>
+    <Version>2.0.0</Version>
+    <LangVersion>latest</LangVersion>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <Deterministic>true</Deterministic>
+    <!-- Управляемые dll игры не имеют XML-доков; глушим предупреждения о ссылках.
+         CS0618 — намеренно используем FindObjectsOfType (FindObjectsByType нет в этой версии Unity API surface) -->
+    <NoWarn>$(NoWarn);CS1591;CS0618</NoWarn>
+  </PropertyGroup>
+
+  <!-- Путь к игре. Переопредели под свою установку одним из способов:
+         1) env-переменная:  setx SUPERMARKET_DIR "C:\Path\to\Supermarket Together"
+         2) аргумент сборки:  dotnet build -p:GameDir="C:\Path\to\Supermarket Together"
+       Иначе используется дефолтный путь Steam ниже. -->
+  <PropertyGroup>
+    <GameDir Condition="'$(GameDir)' == '' and '$(SUPERMARKET_DIR)' != ''">$(SUPERMARKET_DIR)</GameDir>
+    <GameDir Condition="'$(GameDir)' == ''">D:\Steam\steamapps\common\Supermarket Together</GameDir>
+    <ManagedDir>$(GameDir)\Supermarket Together_Data\Managed</ManagedDir>
+    <CoreDir>$(GameDir)\BepInEx\core</CoreDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- BepInEx + Harmony -->
+    <Reference Include="BepInEx">
+      <HintPath>$(CoreDir)\BepInEx.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="0Harmony">
+      <HintPath>$(CoreDir)\0Harmony.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+
+    <!-- Unity -->
+    <Reference Include="UnityEngine">
+      <HintPath>$(ManagedDir)\UnityEngine.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="UnityEngine.CoreModule">
+      <HintPath>$(ManagedDir)\UnityEngine.CoreModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="UnityEngine.InputLegacyModule">
+      <HintPath>$(ManagedDir)\UnityEngine.InputLegacyModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="UnityEngine.IMGUIModule">
+      <HintPath>$(ManagedDir)\UnityEngine.IMGUIModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="UnityEngine.TextRenderingModule">
+      <HintPath>$(ManagedDir)\UnityEngine.TextRenderingModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="UnityEngine.PhysicsModule">
+      <HintPath>$(ManagedDir)\UnityEngine.PhysicsModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Unity.StarterAssets">
+      <HintPath>$(ManagedDir)\Unity.StarterAssets.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+
+    <!-- Игра + сеть -->
+    <Reference Include="Assembly-CSharp">
+      <HintPath>$(ManagedDir)\Assembly-CSharp.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Mirror">
+      <HintPath>$(ManagedDir)\Mirror.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="com.rlabrecque.steamworks.net">
+      <HintPath>$(ManagedDir)\com.rlabrecque.steamworks.net.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="UnityEngine.AIModule">
+      <HintPath>$(ManagedDir)\UnityEngine.AIModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="PlayMaker">
+      <HintPath>$(ManagedDir)\PlayMaker.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <!-- Автокопирование в plugins после сборки (только если папка BepInEx\plugins существует) -->
+  <Target Name="CopyToPlugins" AfterTargets="Build" Condition="Exists('$(GameDir)\BepInEx\plugins')">
+    <Copy SourceFiles="$(TargetDir)\$(AssemblyName).dll"
+          DestinationFolder="$(GameDir)\BepInEx\plugins"
+          SkipUnchangedFiles="false" />
+    <Message Importance="high" Text="Copied $(AssemblyName).dll -> BepInEx\plugins" />
+  </Target>
+
+</Project>
